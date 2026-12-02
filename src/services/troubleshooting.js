@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase.js';
+import { requireAdminRole } from '../lib/session.js';
 
 function mapCase(row) {
   return {
@@ -30,6 +31,8 @@ export async function listCases() {
 
 export async function createCase(payload) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   try {
     const { data, error } = await supabase
       .from('troubleshooting_cases')
@@ -54,6 +57,8 @@ export async function createCase(payload) {
 
 export async function updateCase(id, payload) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   const row = {};
   if ('category' in payload) row.category = payload.category;
   if ('symptom' in payload) row.symptom = payload.symptom;
@@ -79,6 +84,8 @@ export async function updateCase(id, payload) {
 
 export async function deleteCase(id) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   try {
     const { error } = await supabase.from('troubleshooting_cases').delete().eq('id', id);
     if (error) throw error;
@@ -90,6 +97,8 @@ export async function deleteCase(id) {
 
 export async function restoreCase(item) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   try {
     const { error } = await supabase.from('troubleshooting_cases').upsert(
       {

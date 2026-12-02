@@ -1,7 +1,9 @@
 import { state } from '../state.js';
+import { sessionState } from '../lib/session.js';
 import { escapeHtml } from '../lib/ui.js';
 
 export function renderDashboard() {
+  const isAdmin = (sessionState.role || state.profile?.role) === 'admin';
   const statModul = document.getElementById('stat-modul');
   const statTrouble = document.getElementById('stat-troubleshooting');
   if (statModul) statModul.textContent = state.modules.length + ' Modul';
@@ -25,12 +27,16 @@ export function renderDashboard() {
                 <button onclick="viewContent('module', '${id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
                   <i class="fa-solid fa-eye mr-1"></i>Lihat
                 </button>
-                <button onclick="selectModuleById('${id}'); switchTab('modul');" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition">
-                  <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
-                </button>
-                <button onclick="deleteModuleById('${id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">
-                  <i class="fa-solid fa-trash-can mr-1"></i>Hapus
-                </button>
+                ${isAdmin
+                  ? `
+                    <button onclick="selectModuleById('${id}'); switchTab('modul');" class="admin-only px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition">
+                      <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+                    </button>
+                    <button onclick="deleteModuleById('${id}')" class="admin-only px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">
+                      <i class="fa-solid fa-trash-can mr-1"></i>Hapus
+                    </button>
+                  `
+                  : ''}
               </div>
             </div>
           `;
@@ -58,12 +64,16 @@ export function renderDashboard() {
                 <button onclick="viewContent('troubleshooting', '${id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
                   <i class="fa-solid fa-eye mr-1"></i>Lihat
                 </button>
-                <button onclick="switchTab('troubleshooting'); editTroubleshootingItem('${id}');" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs transition">
-                  <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
-                </button>
-                <button onclick="deleteTroubleshootingItem('${id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">
-                  <i class="fa-solid fa-trash-can mr-1"></i>Hapus
-                </button>
+                ${isAdmin
+                  ? `
+                    <button onclick="switchTab('troubleshooting'); editTroubleshootingItem('${id}');" class="admin-only px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs transition">
+                      <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+                    </button>
+                    <button onclick="deleteTroubleshootingItem('${id}')" class="admin-only px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">
+                      <i class="fa-solid fa-trash-can mr-1"></i>Hapus
+                    </button>
+                  `
+                  : ''}
               </div>
             </div>
           `;

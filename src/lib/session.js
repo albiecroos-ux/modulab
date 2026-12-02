@@ -161,3 +161,30 @@ export async function clearSession() {
   notifySessionListeners();
   await authService.signOut();
 }
+
+export function isCurrentUserAdmin() {
+  return sessionState.role === 'admin' || sessionState.profile?.role === 'admin';
+}
+
+export async function requireAdminRole() {
+  if (sessionState.role === 'admin') return null;
+  if (sessionState.role && sessionState.role !== 'admin') {
+    return new Error('Akses ditolak: hanya admin yang dapat melakukan perubahan data.');
+  }
+  if (!supabase) return new Error('Supabase belum dikonfigurasi.');
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    const userId = userData?.user?.id;
+    if (!userId) {
+      return new Error('Akses ditolak: sesi tidak ditemukan.');
+    }
+    const { data: profile, error } = await authService.getProfile(userId);
+    if (error) return error;
+    if (profile?.role !== 'admin') {
+      return new Error('Akses ditolak: hanya admin yang dapat melakukan perubahan data.');
+    }
+    return null;
+  } catch (error) {
+    return error;
+  }
+}

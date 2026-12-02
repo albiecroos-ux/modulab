@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase.js';
+import { requireAdminRole } from '../lib/session.js';
 
 export const BUCKET = 'lab-media';
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -64,6 +65,8 @@ export function formatFileSize(bytes) {
 
 export async function uploadMedia(file, userId) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   const validationError = validateMediaFile(file);
   if (validationError) return { data: null, error: new Error(validationError) };
   if (!userId) return { data: null, error: new Error('Sesi pengguna tidak ditemukan.') };
@@ -127,6 +130,8 @@ export async function resolveMediaUrl(value) {
 
 export async function removeMedia(path) {
   if (!supabase || !path || !isStoragePath(path)) return { data: null, error: null };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   try {
     const { error } = await supabase.storage.from(BUCKET).remove([path]);
     if (error) throw error;

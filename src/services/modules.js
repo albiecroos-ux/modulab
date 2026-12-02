@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase.js';
+import { requireAdminRole } from '../lib/session.js';
 
 const MODULE_SELECT =
   'id,legacy_id,title,duration,goal,tools,created_at,updated_at,' +
@@ -65,6 +66,8 @@ export async function listModules() {
 
 export async function createModule(payload = {}) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   try {
     const { data, error } = await supabase
       .from('modules')
@@ -86,6 +89,8 @@ export async function createModule(payload = {}) {
 
 export async function updateModule(id, patch) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   const payload = {};
   if ('title' in patch) payload.title = patch.title;
   if ('duration' in patch) payload.duration = patch.duration;
@@ -104,6 +109,8 @@ export async function updateModule(id, patch) {
 
 export async function deleteModule(id) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   try {
     const { error } = await supabase.from('modules').delete().eq('id', id);
     if (error) throw error;
@@ -115,6 +122,8 @@ export async function deleteModule(id) {
 
 export async function addStep(moduleId, payload = {}) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   try {
     const { data, error } = await supabase
       .from('module_steps')
@@ -138,6 +147,8 @@ export async function addStep(moduleId, payload = {}) {
 
 export async function updateStep(id, patch) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   const payload = {};
   if ('instruction' in patch) payload.instruction = patch.instruction;
   if ('tip' in patch) payload.tip = patch.tip;
@@ -158,6 +169,8 @@ export async function updateStep(id, patch) {
 
 export async function deleteStep(id) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   try {
     const { error } = await supabase.from('module_steps').delete().eq('id', id);
     if (error) throw error;
@@ -169,6 +182,8 @@ export async function deleteStep(id) {
 
 export async function addAttachment(moduleId, payload = {}) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   try {
     const { data, error } = await supabase
       .from('module_attachments')
@@ -191,6 +206,8 @@ export async function addAttachment(moduleId, payload = {}) {
 
 export async function deleteAttachment(id) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   try {
     const { error } = await supabase.from('module_attachments').delete().eq('id', id);
     if (error) throw error;
@@ -202,6 +219,8 @@ export async function deleteAttachment(id) {
 
 export async function restoreModule(snapshot) {
   if (!supabase) return { data: null, error: new Error('Supabase belum dikonfigurasi.') };
+  const roleError = await requireAdminRole();
+  if (roleError) return { data: null, error: roleError };
   try {
     const { error: moduleError } = await supabase.from('modules').upsert(
       {

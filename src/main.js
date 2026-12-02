@@ -332,6 +332,8 @@ async function handleAuthSubmit(event) {
   }
 }
 
+let lastRenderedRole = null;
+
 function applyRoleVisibility() {
   const role = sessionState.role || state.profile?.role;
   const isAdmin = role === 'admin';
@@ -340,6 +342,7 @@ function applyRoleVisibility() {
   const resetButton = document.getElementById('btn-reset-default');
   if (navMembers) navMembers.style.display = isAdmin ? '' : 'none';
   if (resetButton) resetButton.style.display = isAdmin ? '' : 'none';
+  lastRenderedRole = role || null;
 }
 
 function handleSwitchTab(tabId) {
@@ -743,6 +746,7 @@ async function deleteModuleById(id) {
 }
 
 function deleteActiveModule() {
+  if (!ensureAdmin()) return;
   const active = getActiveModule();
   if (!active) {
     showToast('Tidak ada modul aktif untuk dihapus.');
@@ -1087,6 +1091,7 @@ async function deleteStepMedia(idx) {
 // Troubleshooting
 // ---------------------------------------------------------------------------
 function openTroubleFormForCreate() {
+  if (!ensureAdmin()) return;
   const title = document.getElementById('trouble-form-title');
   if (title) {
     title.innerHTML = `<i class="fa-solid fa-screwdriver-wrench text-amber-500"></i><span>Tambah Panduan Troubleshooting Baru</span>`;
@@ -1136,6 +1141,7 @@ function clearTroubleTempMedia() {
 }
 
 function editTroubleshootingItem(id) {
+  if (!ensureAdmin()) return;
   const item = state.troubleshooting.find((t) => t.id === id);
   if (!item) return;
 
@@ -1876,6 +1882,7 @@ async function init() {
   });
 
   onSessionChange((currSession) => {
+    const prevRole = lastRenderedRole;
     state.user = currSession.user;
     state.profile = currSession.profile;
     applyRoleVisibility();
@@ -1901,6 +1908,9 @@ async function init() {
       navigate(currSession.role === 'pending' ? '#/menunggu' : '#/ditolak');
     } else {
       renderRoute(currentPath);
+      if (isBooted && currSession.role && currSession.role !== prevRole) {
+        renderAllViews();
+      }
     }
   });
 

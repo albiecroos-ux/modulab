@@ -1,15 +1,23 @@
 import { state, getActiveModule } from '../state.js';
+import { sessionState } from '../lib/session.js';
 import { escapeHtml, renderMediaAttachmentBlock, showToast, formatListText } from '../lib/ui.js';
 
 export function renderSavedModulesBar() {
   const bar = document.getElementById('saved-modules-bar');
   if (!bar) return;
+  const isAdmin = (sessionState.role || state.profile?.role) === 'admin';
 
   if (state.modules.length === 0) {
-    bar.innerHTML = `
+    bar.innerHTML = isAdmin
+      ? `
       <div class="w-full p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs text-slate-500">Daftar modul kosong. Silakan klik tombol <strong>+ Buat Modul Baru</strong> untuk mulai menyusun modul.</span>
-        <button onclick="createNewModule()" class="px-3 py-1.5 rounded-lg bg-primary-600 text-white text-xs font-bold">+ Buat Modul Baru</button>
+        <button onclick="createNewModule()" class="admin-only px-3 py-1.5 rounded-lg bg-primary-600 text-white text-xs font-bold">+ Buat Modul Baru</button>
+      </div>
+    `
+      : `
+      <div class="w-full p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">
+        Belum ada modul praktikum yang tersedia.
       </div>
     `;
     return;
@@ -28,9 +36,13 @@ export function renderSavedModulesBar() {
             <i class="fa-solid fa-file-lines"></i>
             <span>${escapeHtml(m.title || 'Modul Tanpa Judul')}</span>
           </button>
-          <button type="button" onclick="deleteModuleById('${id}')" class="admin-only ml-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold flex items-center gap-1 transition" title="Hapus Modul Ini">
-            <i class="fa-solid fa-trash-can"></i> Hapus
-          </button>
+          ${isAdmin
+            ? `
+              <button type="button" onclick="deleteModuleById('${id}')" class="admin-only ml-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold flex items-center gap-1 transition" title="Hapus Modul Ini">
+                <i class="fa-solid fa-trash-can"></i> Hapus
+              </button>
+            `
+            : ''}
         </div>
       `;
     })
@@ -75,6 +87,7 @@ export function renderModuleAttachmentsList() {
   const mod = getActiveModule();
   const container = document.getElementById('mod-attachments-container');
   if (!container) return;
+  const isAdmin = (sessionState.role || state.profile?.role) === 'admin';
   const atts = mod?.attachments || [];
 
   if (atts.length === 0) {
@@ -92,9 +105,13 @@ export function renderModuleAttachmentsList() {
             <span class="truncate">${escapeHtml(att.name)}</span>
             ${att.size ? `<span class="text-[10px] text-slate-400">(${escapeHtml(att.size)})</span>` : ''}
           </div>
-          <button type="button" onclick="deleteModuleAttachment('${id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shrink-0 flex items-center gap-1 transition">
-            <i class="fa-solid fa-trash-can"></i> Hapus Lampiran
-          </button>
+          ${isAdmin
+            ? `
+              <button type="button" onclick="deleteModuleAttachment('${id}')" class="admin-only px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shrink-0 flex items-center gap-1 transition">
+                <i class="fa-solid fa-trash-can"></i> Hapus Lampiran
+              </button>
+            `
+            : ''}
         </div>
       `;
     })
@@ -105,7 +122,8 @@ export function renderModuleStepsList() {
   const mod = getActiveModule();
   const container = document.getElementById('steps-container');
   if (!container) return;
-  if (!mod) {
+  const isAdmin = (sessionState.role || state.profile?.role) === 'admin';
+  if (!isAdmin || !mod) {
     container.innerHTML = '';
     return;
   }
