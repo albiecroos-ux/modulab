@@ -1,4 +1,5 @@
 import { state } from '../state.js';
+import { isCurrentUserAdmin } from '../session.js';
 import { escapeHtml, renderMediaAttachmentBlock } from '../lib/ui.js';
 
 export function renderChecklist() {
@@ -49,11 +50,27 @@ export function renderChecklist() {
   if (sidebarBar) sidebarBar.style.width = `${percent}%`;
   if (sidebarText) sidebarText.textContent = `${percent}%`;
   if (statChecklist) statChecklist.textContent = `${percent}%`;
+
+  const isAdmin = isCurrentUserAdmin();
+  const checkAddForm = document.getElementById('check-add-form');
+  if (checkAddForm) checkAddForm.style.display = isAdmin ? '' : 'none';
+
+  const checkboxes = document.querySelectorAll('.checklist-checkbox');
+  checkboxes.forEach((cb) => {
+    cb.disabled = !isAdmin;
+    cb.classList.toggle('opacity-50', !isAdmin);
+    cb.classList.toggle('cursor-not-allowed', !isAdmin);
+  });
 }
 
 export function renderEvalLogs() {
   const container = document.getElementById('eval-history-list');
   if (!container) return;
+
+  const isAdmin = isCurrentUserAdmin();
+  const evalAddForm = document.getElementById('eval-add-form');
+  if (evalAddForm) evalAddForm.style.display = isAdmin ? '' : 'none';
+
   if (state.evalLogs.length === 0) {
     container.innerHTML = `<div class="p-6 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-400">Belum ada riwayat evaluasi pasca-praktikum.</div>`;
     return;
