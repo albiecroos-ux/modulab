@@ -29,7 +29,7 @@ export function renderSavedModulesBar() {
       const id = escapeHtml(m.id);
       const stepsCount = (m.steps || []).length;
       return `
-        <div class="mod-card rounded-2xl border p-4 transition-all ${isActive ? 'bg-primary-50 border-primary-500 shadow-sm ring-1 ring-primary-500/20' : 'bg-white border-slate-200 hover:border-primary-300 hover:shadow-md'}">
+        <div class="mod-card rounded-2xl border p-4 shadow-xs transition-all ${isActive ? 'bg-primary-50 border-primary-500 shadow-sm ring-1 ring-primary-500/20' : 'bg-white border-slate-200 hover:shadow-md'}">
           <div class="flex items-center justify-between gap-3 mb-2">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
