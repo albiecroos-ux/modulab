@@ -27,22 +27,35 @@ export function renderSavedModulesBar() {
     .map((m) => {
       const isActive = m.id === state.activeModuleId;
       const id = escapeHtml(m.id);
+      const stepsCount = (m.steps || []).length;
       return `
-        <div class="inline-flex items-center rounded-xl border p-1 transition-all ${isActive ? 'bg-primary-50 border-primary-500 shadow-xs' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
-          <button type="button" onclick="viewContent('module', '${id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white flex items-center gap-1">
-            <i class="fa-solid fa-eye"></i> Lihat
-          </button>
-          <button type="button" onclick="selectModuleById('${id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 ${isActive ? 'text-primary-700' : 'text-slate-700'}">
-            <i class="fa-solid fa-file-lines"></i>
-            <span>${escapeHtml(m.title || 'Modul Tanpa Judul')}</span>
-          </button>
-          ${isAdmin
-            ? `
-              <button type="button" onclick="deleteModuleById('${id}')" class="admin-only ml-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold flex items-center gap-1 transition" title="Hapus Modul Ini">
-                <i class="fa-solid fa-trash-can"></i> Hapus
-              </button>
-            `
-            : ''}
+        <div class="mod-card rounded-2xl border p-4 transition-all ${isActive ? 'bg-primary-50 border-primary-500 shadow-sm ring-1 ring-primary-500/20' : 'bg-white border-slate-200 hover:border-primary-300 hover:shadow-md'}">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">${isActive ? 'Aktif' : 'Tersedia'}</span>
+            </div>
+            <span class="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded">${stepsCount} Langkah</span>
+          </div>
+          <div class="mb-3">
+            <h4 class="text-sm font-bold text-slate-900 leading-tight">${escapeHtml(m.title || 'Modul Tanpa Judul')}</h4>
+            ${m.duration ? `<p class="text-[10px] text-slate-500 mt-0.5"><i class="fa-regular fa-clock mr-1"></i>Estimasi ${escapeHtml(m.duration)}</p>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="viewContent('module', '${id}')" class="flex-1 min-w-[0] px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-eye"></i> Lihat
+            </button>
+            <button type="button" onclick="selectModuleById('${id}')" class="flex-1 min-w-[0] px-3 py-2 rounded-xl ${isActive ? 'bg-primary-600 border-primary-600 text-white hover:bg-primary-700' : 'bg-white border-primary-100 text-primary-600 hover:bg-primary-50'} text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid ${isActive ? 'fa-check' : 'fa-file-lines'}"></i> <span>${isActive ? 'Dipilih' : 'Pilih'}</span>
+            </button>
+            ${isAdmin
+              ? `
+                <button type="button" onclick="deleteModuleById('${id}')" class="admin-only px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100 hover:text-rose-700 transition flex items-center justify-center gap-1.5" title="Hapus Modul Ini">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              `
+              : ''}
+          </div>
         </div>
       `;
     })
